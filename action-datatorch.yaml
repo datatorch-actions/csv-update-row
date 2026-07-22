@@ -1,0 +1,56 @@
+name: CSV Update Row
+author: DataTorch
+description: >-
+  Patches one row of a CSV file stored in DataTorch and saves it in place via
+  updateStorageFileContent - the same mutation the annotator's Editor tab
+  uses, so the file id stays stable and the change shows up on reload.
+  Columns that don't exist yet are appended to the header, so a market-board
+  CSV can grow contact/status columns on first write.
+inputs:
+  file_id:
+    type: string
+    description: DataTorch file id of the CSV to update.
+    required: true
+  row:
+    type: integer
+    description: 1-based data row to patch (header excluded - same indexing as csv-get-row).
+    required: true
+  values:
+    type: string
+    description: >-
+      Column-to-value map to write into the row, as a JSON object string,
+      e.g. '{"contact_name": "Jane Doe", "status": "contact_found"}'. Keys
+      are header names (created if missing). With has_header false, keys
+      must be 1-based column indexes instead.
+    required: true
+  filename:
+    type: string
+    description: Display name of the file (used in the download URL path; cosmetic).
+    required: false
+    default: ""
+  has_header:
+    type: boolean
+    description: Treat the first line as a header row and address columns by name.
+    default: true
+  delimiter:
+    type: string
+    description: Field delimiter.
+    default: ","
+outputs:
+  row:
+    type: string
+    description: The patched row - an object keyed by header when has_header, else an array.
+  added_columns:
+    type: string
+    description: JSON array of column names this write appended to the header (empty if none).
+  columns:
+    type: number
+    description: Number of header columns after the write.
+env:
+  DATATORCH_API_KEY:
+    description: API key used to read and update the file. Optional when the agent machine has run `datatorch login`.
+  DATATORCH_API_URL:
+    description: API base URL, e.g. http://localhost:4000/api. Optional with the same settings fallback.
+runs:
+  using: python
+  main: main.py
